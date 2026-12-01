@@ -1,0 +1,147 @@
+suite: deployment rendering
+# configmap.yaml and secret.yaml are loaded because the Deployment includes them for its checksum annotations.
+templates:
+  - templates/deployment.yaml
+  - templates/configmap.yaml
+  - templates/secret.yaml
+values:
+  - ../ci/ct-values.yaml
+# Pin the tag here: the OMC release bot rewrites image.tag in values.yaml on every release.
+set:
+  image.tag: "9.9.9"
+tests:
+  - it: pulls by tag only when no digest is set
+    template: templates/deployment.yaml
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].image
+          value: docker.io/worthnl/notifynl-omc:9.9.9
+
+  - it: pulls repository:tag@digest when a digest is set, keeping the version labels tag-only
+    template: templates/deployment.yaml
+    set:
+      image.digest: sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].image
+          value: docker.io/worthnl/notifynl-omc:9.9.9@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+      - equal:
+          path: metadata.labels["app.kubernetes.io/version"]
+          value: "9.9.9"
+      - equal:
+          path: spec.template.metadata.labels["app.kubernetes.io/version"]
+          value: "9.9.9"
+
+  - it: renders no scheduling constraints and no env by default
+    template: templates/deployment.yaml
+    asserts:
+      - notExists:
+          path: spec.template.spec.nodeSelector
+      - notExists:
+          path: spec.template.spec.affinity
+      - notExists:
+          path: spec.template.spec.tolerations
+      - notExists:
+          path: spec.template.spec.containers[0].env
+
+  - it: renders nodeSelector, affinity and tolerations as given
+    template: templates/deployment.yaml
+    set:
+      nodeSelector:
+        kubernetes.azure.com/mode: user
+      tolerations:
+        - key: dedicated
+          operator: Equal
+          value: omc
+          effect: NoSchedule
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: agentpool
+                    operator: In
+                    values: [userpool]
+    asserts:
+      - equal:
+          path: spec.template.spec.nodeSelector
+          value:
+            kubernetes.azure.com/mode: user
+      - equal:
+          path: spec.template.spec.tolerations
+          value:
+            - key: dedicated
+              operator: Equal
+              value: omc
+              effect: NoSchedule
+      - equal:
+          path: spec.template.spec.affinity.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms[0].matchExpressions[0].values
+          value: [userpool]
+
+  - it: renders extraEnvVars as container env, next to the chart's own envFrom sources
+    template: templates/deployment.yaml
+    set:
+      app.extraEnvConfigMaps: [extra-cm]
+      extraEnvVars:
+        - name: PLAIN_SWITCH
+          value: "false"
+        - name: FROM_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: some-secret
+              key: token
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].env
+          value:
+            - name: PLAIN_SWITCH
+              value: "false"
+            - name: FROM_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: some-secret
+                  key: token
+      - equal:
+          path: spec.template.spec.containers[0].envFrom
+          value:
+            - configMapRef:
+                name: RELEASE-NAME-notifynl-omc-nodep
+                optional: false
+            - secretRef:
+                name: RELEASE-NAME-notifynl-omc-nodep
+                optional: false
+            - configMapRef:
+                name: extra-cm
+                optional: false
+
+  - it: accepts the keys an umbrella chart passes in (PodiumD alias omc, condition omc.enabled)
+    template: templates/deployment.yaml
+    set:
+      enabled: true
+      global:
+        imageRegistry: example.azurecr.io
+    asserts:
+      - notFailedTemplate: {}
+
+  # Existing guard in configmap.yaml, covered while the harness is new. (The settings.omc.actor.id
+  # `required` guard is not tested here: helm-unittest drops nulls from set/values, so it cannot
+  # unset a key that ci/ct-values.yaml sets.)
+  - it: forces BRP_GEBRUIK_TESTADRES off in Production even when useTestAddress is true
+    template: templates/configmap.yaml
+    set:
+      settings.aspnetcore.environment: Production
+      settings.brp.useTestAddress: true
+    asserts:
+      - equal:
+          path: data.BRP_GEBRUIK_TESTADRES
+          value: "false"
+
+  - it: passes BRP_GEBRUIK_TESTADRES through outside Production
+    template: templates/configmap.yaml
+    set:
+      settings.aspnetcore.environment: Test
+      settings.brp.useTestAddress: true
+    asserts:
+      - equal:
+          path: data.BRP_GEBRUIK_TESTADRES
+          value: "true"
