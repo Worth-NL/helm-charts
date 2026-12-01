@@ -22,7 +22,7 @@ annotations:
     - kind: added
       description: "extraEnvVars, to set environment variables directly in values (name plus value or valueFrom)"
     - kind: changed
-      description: "values.schema.json now rejects unknown keys at the root and under image and app (global and enabled are allowed for umbrella charts); remove stray keys such as image.registry before upgrading"
+      description: "values.schema.json now rejects unknown keys at the root and under image and app (global and enabled are allowed for umbrella charts); see Upgrading in the chart README before upgrading"
   artifacthub.io/links: |
     - name: "Chart source"
       url: "https://github.com/Worth-NL/helm-charts"
