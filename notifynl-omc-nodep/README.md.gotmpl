@@ -3,10 +3,15 @@
   Edit this file, not README.md.
 
   Upgrade notes: when a chart release needs action from users (a value renamed or removed, a
-  schema rule that can reject values that worked before, a changed default), add a
-  "### <previous> → <new>" subsection at the TOP of the "Upgrading" section below, newest first.
-  Releases that only add optional values or bump the app version need no entry here; those go
-  in the artifacthub.io/changes annotation in Chart.yaml.
+  schema rule that can reject values that worked before, a changed default):
+    1. Write the notes in upgrading/<new chart version>.md, starting with a
+       "### <previous> → <new>" heading.
+    2. Include that file at the TOP of the "Upgrading" section below (newest first).
+  The merge workflow also publishes upgrading/<chart version>.md as the GitHub release notes
+  of that chart version, so write it for someone reading it on its own. The PR workflow fails
+  when a file in upgrading/ is not included here.
+  Releases that only add optional values or bump the app version need no file; those go in the
+  artifacthub.io/changes annotation in Chart.yaml.
 */ -}}
 {{ template "chart.header" . }}
 {{ template "chart.deprecationWarning" . }}
@@ -27,67 +32,7 @@
 
 Only releases that may need changes to your values are listed, newest first.
 
-### 0.17.x → 0.18.0
-
-`values.schema.json` is stricter. Values that used to be ignored, or accepted unchecked, now stop
-`helm install` / `helm upgrade` / `helm template` with an error naming the offending key, for example:
-
-```
-- at '': additional properties 'nodeselector' not allowed
-- at '/image/tag': '2.4.1@sha256:…' does not match pattern …
-```
-
-Before upgrading, check the values your release actually uses, including values stored by earlier
-upgrades (`--reuse-values` / `--reset-then-reuse-values` validate those too):
-
-```
-helm get values <release> -n <namespace>
-```
-
-Then fix anything below that applies:
-
-- **Unknown top-level keys are rejected.** Allowed: `nameOverride`, `fullnameOverride`, `image`, `ingress`,
-  `app`, `service`, `settings`, `nodeSelector`, `tolerations`, `affinity`, `extraEnvVars`, plus `global` and
-  `enabled` for umbrella charts that pass them in. Any other key was never read by this chart: remove it.
-- **Unknown keys under `image` and `app` are rejected.** A common one is `image.registry`, carried over from the
-  `notifynl-omc` chart and silently ignored here: put the registry in `image.repository` instead
-  (e.g. `myregistry.example.com/worthnl/notifynl-omc`).
-- **`image.tag` must be a plain tag.** If you pinned a digest as `tag: <version>@sha256:…`, move the digest to
-  the new `image.digest` (see below).
-- **`image.tag` must be a string.** Quote numeric-looking tags (`tag: "2.5"`, not `tag: 2.5`, which YAML reads
-  as a number), and use `--set-string image.tag=…` instead of `--set` for such tags.
-- **`image.pullPolicy`** must be `Always`, `IfNotPresent` or `Never` (exact casing), or left empty.
-- **`app.podLabels` values** must be strings: quote `"true"` / `"1"`. **`app.port`** must be an integer, and
-  **`app.extraEnvSecrets` / `app.extraEnvConfigMaps`** lists of non-empty names.
-
-New in this release (optional; nothing changes unless you set them):
-
-```yaml
-image:
-  tag: "2.4.1"
-  # Pulled as repository:tag@digest. The digest decides what runs; the tag stays in the version label.
-  # Update both together. Get it with: docker buildx imagetools inspect docker.io/worthnl/notifynl-omc:2.4.1
-  digest: sha256:<64 hex characters>
-
-# Pod scheduling, e.g. to keep OMC off an AKS system node pool.
-nodeSelector:
-  kubernetes.azure.com/mode: user
-tolerations: []
-affinity: {}
-
-# Extra container environment variables, without creating a ConfigMap first. They take precedence over
-# the chart's own settings. Values must be strings; use valueFrom.secretKeyRef for secrets.
-extraEnvVars:
-  - name: SOME_SETTING
-    value: "false"
-  - name: SOME_SECRET
-    valueFrom:
-      secretKeyRef:
-        name: my-secret
-        key: some-key
-```
-
-When this chart is used as a dependency, nest these under the dependency's name or alias.
+{{ .Files.Get "upgrading/0.18.0.md" }}
 
 {{ template "chart.valuesSection" . }}
 

@@ -70,6 +70,33 @@ jobs:
           helm repo add bitnami https://charts.bitnami.com/bitnami
           helm repo update
 
+      # chart-releaser uses <chart>/RELEASE-NOTES.md from inside the packaged chart as the GitHub
+      # release body (CR_RELEASE_NOTES_FILE below), falling back to the chart description when it
+      # is absent. That path is fixed for every chart in the run, so it is generated here, just
+      # before packaging, from the chart's upgrading/<chart version>.md: the same file its README
+      # includes under "Upgrading". Releases without such a file (e.g. app version bumps) keep the
+      # chart description as before. The file is not committed.
+      - name: Prepare release notes 📝
+        run: |
+          set -euo pipefail
+          for chart_yaml in */Chart.yaml; do
+            chart="$(dirname "$chart_yaml")"
+            version="$(yq '.version' "$chart_yaml")"
+            notes="$chart/upgrading/$version.md"
+            if [ -f "$notes" ]; then
+              {
+                yq '.description' "$chart_yaml"
+                echo
+                echo "## Upgrade notes"
+                echo
+                cat "$notes"
+              } > "$chart/RELEASE-NOTES.md"
+              echo "$chart $version: release notes from $notes"
+            else
+              echo "$chart $version: no $notes, release notes fall back to the chart description"
+            fi
+          done
+
       - name: Chart releaser 🤖
         uses: helm/chart-releaser-action@v1
         with:
@@ -79,6 +106,7 @@ jobs:
           CR_TOKEN: "${{ secrets.GITHUB_TOKEN }}"
           CR_KEY: "${{ secrets.CR_KEY }}"
           CR_SIGN: true
+          CR_RELEASE_NOTES_FILE: RELEASE-NOTES.md
 
   pages:
     runs-on: ubuntu-latest
