@@ -1,6 +1,6 @@
 apiVersion: v2
 name: notifynl-omc-nodep
-version: "0.17.8"
+version: "0.18.0"
 appVersion: "2.4.1"
 kubeVersion: ">=1.26.6"
 description: "Chart to deploy the NotifyNL OMC application."
@@ -14,6 +14,15 @@ keywords:
   - "omc"
 annotations:
   artifacthub.io/license: "EUPL-1.2"
+  artifacthub.io/changes: |
+    - kind: added
+      description: "image.digest, to pin the image by digest next to image.tag (pulled as repository:tag@digest)"
+    - kind: added
+      description: "nodeSelector, tolerations and affinity for the OMC pod"
+    - kind: added
+      description: "extraEnvVars, to set environment variables directly in values (name plus value or valueFrom)"
+    - kind: changed
+      description: "values.schema.json now rejects unknown keys at the root and under image and app (global and enabled are allowed for umbrella charts); see Upgrading in the chart README before upgrading"
   artifacthub.io/links: |
     - name: "Chart source"
       url: "https://github.com/Worth-NL/helm-charts"

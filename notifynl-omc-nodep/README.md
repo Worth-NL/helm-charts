@@ -1,6 +1,6 @@
 # notifynl-omc-nodep
 
-![Version: 0.17.8](https://img.shields.io/badge/Version-0.17.8-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 2.4.1](https://img.shields.io/badge/AppVersion-2.4.1-informational?style=flat-square)
+![Version: 0.18.0](https://img.shields.io/badge/Version-0.18.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 2.4.1](https://img.shields.io/badge/AppVersion-2.4.1-informational?style=flat-square)
 
 Chart to deploy the NotifyNL OMC application.
 
@@ -14,10 +14,77 @@ Chart to deploy the NotifyNL OMC application.
 
 Kubernetes: `>=1.26.6`
 
+## Upgrading
+
+Only releases that may need changes to your values are listed, newest first.
+
+### 0.17.x → 0.18.0
+
+`values.schema.json` is stricter. Values that used to be ignored, or accepted unchecked, now stop
+`helm install` / `helm upgrade` / `helm template` with an error naming the offending key, for example:
+
+```
+- at '': additional properties 'nodeselector' not allowed
+- at '/image/tag': '2.4.1@sha256:…' does not match pattern …
+```
+
+Before upgrading, check the values your release actually uses, including values stored by earlier
+upgrades (`--reuse-values` / `--reset-then-reuse-values` validate those too):
+
+```
+helm get values <release> -n <namespace>
+```
+
+Then fix anything below that applies:
+
+- **Unknown top-level keys are rejected.** Allowed: `nameOverride`, `fullnameOverride`, `image`, `ingress`,
+  `app`, `service`, `settings`, `nodeSelector`, `tolerations`, `affinity`, `extraEnvVars`, plus `global` and
+  `enabled` for umbrella charts that pass them in. Any other key was never read by this chart: remove it.
+- **Unknown keys under `image` and `app` are rejected.** A common one is `image.registry`, carried over from the
+  `notifynl-omc` chart and silently ignored here: put the registry in `image.repository` instead
+  (e.g. `myregistry.example.com/worthnl/notifynl-omc`).
+- **`image.tag` must be a plain tag.** If you pinned a digest as `tag: <version>@sha256:…`, move the digest to
+  the new `image.digest` (see below).
+- **`image.tag` must be a string.** Quote numeric-looking tags (`tag: "2.5"`, not `tag: 2.5`, which YAML reads
+  as a number), and use `--set-string image.tag=…` instead of `--set` for such tags.
+- **`image.pullPolicy`** must be `Always`, `IfNotPresent` or `Never` (exact casing), or left empty.
+- **`app.podLabels` values** must be strings: quote `"true"` / `"1"`. **`app.port`** must be an integer, and
+  **`app.extraEnvSecrets` / `app.extraEnvConfigMaps`** lists of non-empty names.
+
+New in this release (optional; nothing changes unless you set them):
+
+```yaml
+image:
+  tag: "2.4.1"
+  # Pulled as repository:tag@digest. The digest decides what runs; the tag stays in the version label.
+  # Update both together. Get it with: docker buildx imagetools inspect docker.io/worthnl/notifynl-omc:2.4.1
+  digest: sha256:<64 hex characters>
+
+# Pod scheduling, e.g. to keep OMC off an AKS system node pool.
+nodeSelector:
+  kubernetes.azure.com/mode: user
+tolerations: []
+affinity: {}
+
+# Extra container environment variables, without creating a ConfigMap first. They take precedence over
+# the chart's own settings. Values must be strings; use valueFrom.secretKeyRef for secrets.
+extraEnvVars:
+  - name: SOME_SETTING
+    value: "false"
+  - name: SOME_SECRET
+    valueFrom:
+      secretKeyRef:
+        name: my-secret
+        key: some-key
+```
+
+When this chart is used as a dependency, nest these under the dependency's name or alias.
+
 ## Values
 
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
+| affinity | object | `{}` | Affinity rules for the OMC pod (nodeAffinity, podAffinity, podAntiAffinity) |
 | app.extraEnvConfigMaps | list | `[]` | List of k8s configMap resource names to be loaded as additional environment variables in deployment |
 | app.extraEnvSecrets | list | `[]` | List of k8s secret resource names to be loaded as additional environment variables in deployment |
 | app.podLabels | object | `{}` |  |
@@ -26,7 +93,9 @@ Kubernetes: `>=1.26.6`
 | app.resources.limits.memory | string | `"512Mi"` |  |
 | app.resources.requests.cpu | string | `"250m"` |  |
 | app.resources.requests.memory | string | `"128Mi"` |  |
+| extraEnvVars | list | `[]` | Extra environment variables for the OMC container, as Kubernetes EnvVar entries (`name` plus `value` or `valueFrom`). They take precedence over the chart's own ConfigMap/Secret and over app.extraEnvConfigMaps/app.extraEnvSecrets. `value` must be a string (quote "true"/"5") and ends up in plain text in the Deployment and the Helm release: use `valueFrom.secretKeyRef` for secrets |
 | fullnameOverride | string | `nil` |  |
+| image.digest | string | `""` | Image digest to pin, e.g. "sha256:4f1c..." (without "@"). When set, the image is pulled as repository:tag@digest, so the digest decides what runs and the tag is informational only: update both together. An upgrade that reuses earlier values and only overrides image.tag keeps running the old digest |
 | image.pullPolicy | string | `"IfNotPresent"` |  |
 | image.repository | string | `"docker.io/worthnl/notifynl-omc"` |  |
 | image.tag | string | `"2.4.1"` |  |
@@ -37,6 +106,7 @@ Kubernetes: `>=1.26.6`
 | ingress.tls.enabled | bool | `false` |  |
 | ingress.tls.secret | string | `nil` |  |
 | nameOverride | string | `nil` |  |
+| nodeSelector | object | `{}` | Node labels the OMC pod must be scheduled on, e.g. `kubernetes.azure.com/mode: user` to keep it off an AKS system pool. Values must be strings |
 | service.port | int | `80` |  |
 | service.type | string | `"ClusterIP"` |  |
 | settings.aspnetcore.environment | string | `"Production"` | Defines in which mode (environment) the OMC application is running. settings.brp.useTestAddress only applies when this is not Production |
@@ -129,6 +199,7 @@ Kubernetes: `>=1.26.6`
 | settings.zgw.whitelist.zaakClose.ids | string | `"*"` | Is provided by the user based on "Identificatie" property of case type retrieved from case URI ("zaak") from "OpenZaak" Web API service |
 | settings.zgw.whitelist.zaakCreate.ids | string | `"*"` | Is provided by the user based on "Identificatie" property of case type retrieved from case URI ("zaak") from "OpenZaak" Web API service |
 | settings.zgw.whitelist.zaakUpdate.ids | string | `"*"` | Is provided by the user based on "Identificatie" property of case type retrieved from case URI ("zaak") from "OpenZaak" Web API service |
+| tolerations | list | `[]` | Tolerations for the OMC pod, e.g. to allow scheduling on a tainted node pool |
 
 ----------------------------------------------
 Autogenerated from chart metadata using [helm-docs v1.14.2](https://github.com/norwoodj/helm-docs/releases/v1.14.2)

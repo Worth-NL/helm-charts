@@ -1,0 +1,39 @@
+{{- /*
+  Source of README.md: helm-docs renders this template (locally, and via the PR/merge workflows).
+  Edit this file, not README.md.
+
+  Upgrade notes: when a chart release needs action from users (a value renamed or removed, a
+  schema rule that can reject values that worked before, a changed default):
+    1. Write the notes in upgrading/<new chart version>.md, starting with a
+       "### <previous> → <new>" heading.
+    2. Include that file at the TOP of the "Upgrading" section below (newest first).
+  The merge workflow also publishes upgrading/<chart version>.md as the GitHub release notes
+  of that chart version, so write it for someone reading it on its own. The PR workflow fails
+  when a file in upgrading/ is not included here.
+  Releases that only add optional values or bump the app version need no file; those go in the
+  artifacthub.io/changes annotation in Chart.yaml.
+*/ -}}
+{{ template "chart.header" . }}
+{{ template "chart.deprecationWarning" . }}
+
+{{ template "chart.badgesSection" . }}
+
+{{ template "chart.description" . }}
+
+{{ template "chart.homepageLine" . }}
+
+{{ template "chart.maintainersSection" . }}
+
+{{ template "chart.sourcesSection" . }}
+
+{{ template "chart.requirementsSection" . }}
+
+## Upgrading
+
+Only releases that may need changes to your values are listed, newest first.
+
+{{ .Files.Get "upgrading/0.18.0.md" }}
+
+{{ template "chart.valuesSection" . }}
+
+{{ template "helm-docs.versionFooter" . }}

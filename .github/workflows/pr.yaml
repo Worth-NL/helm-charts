@@ -81,25 +81,64 @@ jobs:
           curl -sSL https://github.com/yannh/kubeconform/releases/latest/download/kubeconform-linux-amd64.tar.gz | tar xz kubeconform
           sudo install kubeconform /usr/local/bin/kubeconform
 
-      # Renders each changed chart (using its ci/*-values.yaml fixture when present, to satisfy
-      # any required values.schema.json fields) and validates the output against the real
-      # Kubernetes API schema — catches typo'd/misplaced fields, wrong types, and other mistakes
-      # `helm template`/`helm lint` alone don't catch.
+      # Renders each changed chart once per ci/*-values.yaml fixture (or once with defaults when it
+      # has none) and validates the output against the real Kubernetes API schema — catches
+      # typo'd/misplaced fields, wrong types, and other mistakes `helm template`/`helm lint` alone
+      # don't catch. Fixtures are rendered separately, as `ct lint` lints them, so a minimal
+      # fixture and an all-features fixture are each validated on their own.
       - name: Validate rendered manifests against Kubernetes schema (kubeconform) 🔎
         if: steps.list-changed.outputs.any == 'true'
         run: |
           set -euo pipefail
           while IFS= read -r chart; do
             [ -z "$chart" ] && continue
-            values_args=()
-            if compgen -G "$chart/ci/*-values.yaml" > /dev/null; then
-              for f in "$chart"/ci/*-values.yaml; do
-                values_args+=(-f "$f")
-              done
+            kube_version="$(sed -nE 's/^kubeVersion:\s*"?>=([0-9]+\.[0-9]+).*/\1.0/p' "$chart/Chart.yaml" | head -1)"
+            fixtures=("$chart"/ci/*-values.yaml)
+            [ -e "${fixtures[0]}" ] || fixtures=("")
+            for f in "${fixtures[@]}"; do
+              echo "::group::kubeconform: $chart ${f:-(chart defaults)}"
+              helm template "$chart" ${f:+-f "$f"} \
+                | kubeconform -strict -summary -ignore-missing-schemas -kubernetes-version "$kube_version"
+              echo "::endgroup::"
+            done
+          done <<< "${{ steps.list-changed.outputs.changed }}"
+
+      # Runs the chart's helm-unittest suites (tests/*_test.yaml): assertions on what the templates
+      # render, and on values.schema.json rejecting bad values. The Docker image bundles its own
+      # Helm, pinned to the same 4.x line the steps above use, so no plugin install is needed.
+      - name: Unit test changed charts (helm-unittest) 🧪
+        if: steps.list-changed.outputs.any == 'true'
+        run: |
+          set -euo pipefail
+          while IFS= read -r chart; do
+            [ -z "$chart" ] && continue
+            if ! compgen -G "$chart/tests/*_test.yaml" > /dev/null; then
+              echo "No helm-unittest suites in $chart, skipping"
+              continue
             fi
-            echo "::group::kubeconform: $chart"
-            helm template "$chart" "${values_args[@]}" \
-              | kubeconform -strict -summary -ignore-missing-schemas \
-                  -kubernetes-version "$(sed -nE 's/^kubeVersion:\s*"?>=([0-9]+\.[0-9]+).*/\1.0/p' "$chart/Chart.yaml" | head -1)"
+            echo "::group::helm-unittest: $chart"
+            docker run --rm -v "$PWD/$chart:/apps" helmunittest/helm-unittest:4.3.2-1.3.0 .
             echo "::endgroup::"
           done <<< "${{ steps.list-changed.outputs.changed }}"
+
+      # Upgrade notes in <chart>/upgrading/<chart version>.md are published twice: included in the
+      # README via README.md.gotmpl, and used as that version's GitHub release notes by the merge
+      # workflow. Fail when a notes file is not included in the README template, so the README
+      # cannot silently miss notes that the release page shows.
+      - name: Check upgrade notes are included in the README 📝
+        if: steps.list-changed.outputs.any == 'true'
+        run: |
+          set -euo pipefail
+          status=0
+          while IFS= read -r chart; do
+            [ -z "$chart" ] && continue
+            for notes in "$chart"/upgrading/*.md; do
+              [ -e "$notes" ] || continue
+              rel="${notes#"$chart"/}"
+              if ! grep -qF "\"$rel\"" "$chart/README.md.gotmpl" 2>/dev/null; then
+                echo "::error file=$notes::$rel is not included in $chart/README.md.gotmpl: add {{ .Files.Get \"$rel\" }} at the top of its Upgrading section"
+                status=1
+              fi
+            done
+          done <<< "${{ steps.list-changed.outputs.changed }}"
+          exit "$status"
