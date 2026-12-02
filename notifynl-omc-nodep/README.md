@@ -1,6 +1,6 @@
 # notifynl-omc-nodep
 
-![Version: 0.18.0](https://img.shields.io/badge/Version-0.18.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 2.4.1](https://img.shields.io/badge/AppVersion-2.4.1-informational?style=flat-square)
+![Version: 0.18.1](https://img.shields.io/badge/Version-0.18.1-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 2.4.2](https://img.shields.io/badge/AppVersion-2.4.2-informational?style=flat-square)
 
 Chart to deploy the NotifyNL OMC application.
 
@@ -98,7 +98,7 @@ When this chart is used as a dependency, nest these under the dependency's name 
 | image.digest | string | `""` | Image digest to pin, e.g. "sha256:4f1c..." (without "@"). When set, the image is pulled as repository:tag@digest, so the digest decides what runs and the tag is informational only: update both together. An upgrade that reuses earlier values and only overrides image.tag keeps running the old digest |
 | image.pullPolicy | string | `"IfNotPresent"` |  |
 | image.repository | string | `"docker.io/worthnl/notifynl-omc"` |  |
-| image.tag | string | `"2.4.1"` |  |
+| image.tag | string | `"2.4.2"` |  |
 | ingress.annotations | object | `{}` |  |
 | ingress.enabled | bool | `false` |  |
 | ingress.hostname | string | `nil` |  |
