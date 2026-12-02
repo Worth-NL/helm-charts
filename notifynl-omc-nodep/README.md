@@ -1,6 +1,6 @@
 # notifynl-omc-nodep
 
-![Version: 0.18.1](https://img.shields.io/badge/Version-0.18.1-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 2.4.2](https://img.shields.io/badge/AppVersion-2.4.2-informational?style=flat-square)
+![Version: 0.18.2](https://img.shields.io/badge/Version-0.18.2-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 2.4.2](https://img.shields.io/badge/AppVersion-2.4.2-informational?style=flat-square)
 
 Chart to deploy the NotifyNL OMC application.
 
@@ -114,7 +114,7 @@ When this chart is used as a dependency, nest these under the dependency's name 
 | settings.brp.clientCert.pem.path | string | `""` | Absolute path to the PEM-encoded client certificate used for mutual TLS (mTLS) authentication |
 | settings.brp.clientKey.pem.path | string | `""` | Absolute path to the PEM-encoded private key corresponding to the BRP client certificate |
 | settings.brp.useTestAddress | bool | `false` | For test environments without a BRP connection: BRP is not called and every Berichtenbox letter goes to the Worth Systems test address. Only applied when settings.aspnetcore.environment is not Production (e.g. Test); with Production it is always switched off |
-| settings.dashboard.enabled | bool | `false` | Serves the status dashboard (/status, /status/flow) and its APIs, including the live trace stream. They have no authentication, so keep this off unless the environment needs it. The image must also be built with BUILD_DASHBOARD=true |
+| settings.dashboard.enabled | bool | `false` | Serves the status dashboard (/status, /status/flow) and its APIs, including the live trace stream. They have no authentication, so keep this off unless the environment needs it. Images before OMC 2.4.2 must also be built with BUILD_DASHBOARD=true |
 | settings.keycloak.authServerUrl | string | `nil` | Base URL of the Keycloak authorization server used to obtain access tokens for BRP |
 | settings.keycloak.clientId | string | `""` | Client identifier registered in Keycloak for OMC BRP access |
 | settings.keycloak.clientSecret | string | `""` | Client secret used for OAuth2 token exchange with Keycloak |
@@ -131,6 +131,7 @@ When this chart is used as a dependency, nest these under the dependency's name 
 | settings.mijnOverheid.webhook.url | string | `nil` | Webhook URL that ZGW CloudEvents are forwarded to on MijnOverheid's side |
 | settings.notify.api.baseUrl | string | `"https://api.notifynl.nl"` |  |
 | settings.notify.api.key | string | `nil` |  |
+| settings.notify.messageBoxLetter.withoutCoverLetter | bool | `false` | **WARNING: Setting this to true will skip retrieving the proper address from the BRP and discards all information on the original bericht, in favor of blindly sending PDFs to the printstraat hoping they go to the right address. This skips all WMEBV compliancy checks OMC usually carries out. OMC cannot be held responsible for wrongly delivered letters and/or incorrect contactmomenten being generated if this setting is enabled since the address on the letters is out of its control.** Sends the Berichtenbox letter for a bericht with attachments as the attachment PDF itself, without an oplegbrief, through the precompiled letter endpoint of Notify NL (BERICHTENBOX_BRIEF_ZONDER_OPLEGBRIEF, OMC 2.4.2 and later). A bericht without attachments then gets no letter, but a failed klantcontact for manual follow-up. Off by default. |
 | settings.notify.templateId.decisionMade | string | `nil` | Should be generated per specific business use case from "Notify NL" Admin Portal |
 | settings.notify.templateId.email.messageBox | string | `nil` | Should be generated per specific business use case from "Notify NL" Admin Portal. MOBB/Berichtenbox digitale-post fallback only - no SMS equivalent exists. |
 | settings.notify.templateId.email.messageReceived | string | `nil` | Should be generated per specific business use case from "Notify NL" Admin Portal |
