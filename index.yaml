@@ -3178,6 +3178,36 @@ entries:
   - annotations:
       artifacthub.io/changes: |
         - kind: added
+          description: "settings.notify.messageBoxLetter.withoutCoverLetter (BERICHTENBOX_BRIEF_ZONDER_OPLEGBRIEF, OMC 2.4.2), off by default: the Berichtenbox letter is its attachment PDF, without an oplegbrief and without BRP. Read its warning in the chart README before switching it on"
+        - kind: changed
+          description: "settings.dashboard.enabled: from OMC 2.4.2 every image contains the dashboard, so BUILD_DASHBOARD=true is only needed for older images"
+      artifacthub.io/license: EUPL-1.2
+      artifacthub.io/links: |
+        - name: "Chart source"
+          url: "https://github.com/Worth-NL/helm-charts"
+        - name: "App source"
+          url: "https://github.com/Worth-NL/NotifyNL-OMC"
+    apiVersion: v2
+    appVersion: 2.4.2
+    created: "2026-12-02T13:18:04.206370011Z"
+    description: Chart to deploy the NotifyNL OMC application.
+    digest: cc18362372f5c36bbba12f936c3a21abe95ffbacdef3dd484666885ec6b14558
+    icon: https://avatars.githubusercontent.com/u/138866112?s=200&v=4
+    keywords:
+    - notifynl
+    - omc
+    kubeVersion: '>=1.26.6'
+    maintainers:
+    - email: pgaetani@worth.systems
+      name: Pier-Angelo Gaetani
+    name: notifynl-omc-nodep
+    type: application
+    urls:
+    - https://github.com/Worth-NL/helm-charts/releases/download/notifynl-omc-nodep-0.18.2/notifynl-omc-nodep-0.18.2.tgz
+    version: 0.18.2
+  - annotations:
+      artifacthub.io/changes: |
+        - kind: added
           description: "image.digest, to pin the image by digest next to image.tag (pulled as repository:tag@digest)"
         - kind: added
           description: "nodeSelector, tolerations and affinity for the OMC pod"
@@ -4093,4 +4123,4 @@ entries:
     urls:
     - https://github.com/Worth-NL/helm-charts/releases/download/notifynl-omc-nodep-0.1.0/notifynl-omc-nodep-0.1.0.tgz
     version: 0.1.0
-generated: "2026-12-02T13:05:15.200217041Z"
+generated: "2026-12-02T13:18:04.206794309Z"
