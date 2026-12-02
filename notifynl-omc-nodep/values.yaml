@@ -44,7 +44,7 @@ settings:
     # -- Defines in which mode (environment) the OMC application is running. settings.brp.useTestAddress only applies when this is not Production
     environment: Production
   dashboard:
-    # -- Serves the status dashboard (/status, /status/flow) and its APIs, including the live trace stream. They have no authentication, so keep this off unless the environment needs it. The image must also be built with BUILD_DASHBOARD=true
+    # -- Serves the status dashboard (/status, /status/flow) and its APIs, including the live trace stream. They have no authentication, so keep this off unless the environment needs it. Images before OMC 2.4.2 must also be built with BUILD_DASHBOARD=true
     enabled: false
   sentry:
     # -- It points out to the Sentry project configured to store captured events from the app (messages, exceptions)
@@ -88,6 +88,9 @@ settings:
         messageReceived:
         # -- Should be generated per specific business use case from "Notify NL" Admin Portal. MOBB/Berichtenbox postal-letter fallback.
         messageBox:
+    messageBoxLetter:
+      # -- **WARNING: Setting this to true will skip retrieving the proper address from the BRP and discards all information on the original bericht, in favor of blindly sending PDFs to the printstraat hoping they go to the right address. This skips all WMEBV compliancy checks OMC usually carries out. OMC cannot be held responsible for wrongly delivered letters and/or incorrect contactmomenten being generated if this setting is enabled since the address on the letters is out of its control.** Sends the Berichtenbox letter for a bericht with attachments as the attachment PDF itself, without an oplegbrief, through the precompiled letter endpoint of Notify NL (BERICHTENBOX_BRIEF_ZONDER_OPLEGBRIEF, OMC 2.4.2 and later). A bericht without attachments then gets no letter, but a failed klantcontact for manual follow-up. Off by default.
+      withoutCoverLetter: false
   omc:
     actor:
       # -- Required. The UUID of the actor registered in "OpenKlant" that every klantcontact OMC creates is linked to, so it has to be a real actor rather than any valid UUID

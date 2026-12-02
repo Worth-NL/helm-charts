@@ -1,0 +1,41 @@
+suite: Berichtenbox letter without an oplegbrief (settings.notify.messageBoxLetter.withoutCoverLetter)
+# Off by default. When on, the install notes repeat the warning from values.yaml, as it is the moment someone switches it on.
+templates:
+  - templates/configmap.yaml
+  - templates/NOTES.txt
+values:
+  - ../ci/ct-values.yaml
+set:
+  image.tag: "9.9.9"
+tests:
+  - it: is off by default
+    template: templates/configmap.yaml
+    asserts:
+      - equal:
+          path: data.BERICHTENBOX_BRIEF_ZONDER_OPLEGBRIEF
+          value: "false"
+
+  - it: passes true on to OMC
+    template: templates/configmap.yaml
+    set:
+      settings.notify.messageBoxLetter.withoutCoverLetter: true
+    asserts:
+      - equal:
+          path: data.BERICHTENBOX_BRIEF_ZONDER_OPLEGBRIEF
+          value: "true"
+
+  - it: shows no warning in the install notes when off
+    template: templates/NOTES.txt
+    asserts:
+      - notMatchRegexRaw:
+          pattern: WARNING
+
+  - it: shows the warning in the install notes when on
+    template: templates/NOTES.txt
+    set:
+      settings.notify.messageBoxLetter.withoutCoverLetter: true
+    asserts:
+      - matchRegexRaw:
+          pattern: settings\.notify\.messageBoxLetter\.withoutCoverLetter" is set to true
+      - matchRegexRaw:
+          pattern: OMC cannot be held responsible for wrongly delivered letters

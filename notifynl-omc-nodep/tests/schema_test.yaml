@@ -166,6 +166,15 @@ tests:
       - failedTemplate:
           errorPattern: "/extraEnvVars/0/valueFrom"
 
+  # settings
+  - it: rejects a settings.notify.messageBoxLetter.withoutCoverLetter that is not a boolean
+    template: templates/configmap.yaml
+    set:
+      settings.notify.messageBoxLetter.withoutCoverLetter: "yes"
+    asserts:
+      - failedTemplate:
+          errorPattern: "/settings/notify/messageBoxLetter/withoutCoverLetter"
+
   - it: rejects an env var name with characters Kubernetes does not allow
     template: templates/deployment.yaml
     set:

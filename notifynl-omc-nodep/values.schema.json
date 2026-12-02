@@ -401,6 +401,16 @@
 									}
 								}
 							}
+						},
+						"messageBoxLetter": {
+							"type": "object",
+							"properties": {
+								"withoutCoverLetter": {
+									"type": "boolean",
+									"default": false,
+									"description": "Setting this to true will skip retrieving the proper address from the BRP and discards all information on the original bericht, in favor of blindly sending PDFs to the printstraat hoping they go to the right address. This skips all WMEBV compliancy checks OMC usually carries out. OMC cannot be held responsible for wrongly delivered letters and/or incorrect contactmomenten being generated if this setting is enabled since the address on the letters is out of its control. Sends the Berichtenbox letter for a bericht with attachments as the attachment PDF itself, without an oplegbrief, through the precompiled letter endpoint of Notify NL (BERICHTENBOX_BRIEF_ZONDER_OPLEGBRIEF, OMC 2.4.2 and later). A bericht without attachments then gets no letter, but a failed klantcontact for manual follow-up."
+								}
+							}
 						}
 					}
 				},
