@@ -9,6 +9,38 @@ entries:
         - name: "App source"
           url: "https://github.com/Worth-NL/NotifyNL-OMC"
     apiVersion: v2
+    appVersion: 2.4.2
+    created: "2026-12-02T13:05:14.920608984Z"
+    dependencies:
+    - name: dh-lib
+      repository: https://gemeente-denhaag.github.io/helm-charts/
+      version: 0.1.11
+    description: Chart to deploy the NotifyNL OMC application.
+    digest: d22005222fa54bd5449a0fb0cf524597313cdf9e5ea57a2f6ac5237801514799
+    icon: https://avatars.githubusercontent.com/u/138866112?s=200&v=4
+    keywords:
+    - notifynl
+    - omc
+    - dh-lib
+    kubeVersion: '>=1.26.6'
+    maintainers:
+    - email: pgaetani@worth.systems
+      name: Pier-Angelo Gaetani
+    - email: teelvelt@worth.systems
+      name: Thomas J. Eelvelt
+    name: notifynl-omc
+    type: application
+    urls:
+    - https://github.com/Worth-NL/helm-charts/releases/download/notifynl-omc-0.4.42/notifynl-omc-0.4.42.tgz
+    version: 0.4.42
+  - annotations:
+      artifacthub.io/license: EUPL-1.2
+      artifacthub.io/links: |
+        - name: "Chart source"
+          url: "https://github.com/Worth-NL/helm-charts"
+        - name: "App source"
+          url: "https://github.com/Worth-NL/NotifyNL-OMC"
+    apiVersion: v2
     appVersion: 2.4.1
     created: "2026-11-06T12:34:20.36134011Z"
     dependencies:
@@ -3160,6 +3192,40 @@ entries:
         - name: "App source"
           url: "https://github.com/Worth-NL/NotifyNL-OMC"
     apiVersion: v2
+    appVersion: 2.4.2
+    created: "2026-12-02T13:05:15.199577375Z"
+    description: Chart to deploy the NotifyNL OMC application.
+    digest: 9654dcc4ca69bacd003e49d0685a0cbfb8eeea219ca5f19a8626b32e78e8f900
+    icon: https://avatars.githubusercontent.com/u/138866112?s=200&v=4
+    keywords:
+    - notifynl
+    - omc
+    kubeVersion: '>=1.26.6'
+    maintainers:
+    - email: pgaetani@worth.systems
+      name: Pier-Angelo Gaetani
+    name: notifynl-omc-nodep
+    type: application
+    urls:
+    - https://github.com/Worth-NL/helm-charts/releases/download/notifynl-omc-nodep-0.18.1/notifynl-omc-nodep-0.18.1.tgz
+    version: 0.18.1
+  - annotations:
+      artifacthub.io/changes: |
+        - kind: added
+          description: "image.digest, to pin the image by digest next to image.tag (pulled as repository:tag@digest)"
+        - kind: added
+          description: "nodeSelector, tolerations and affinity for the OMC pod"
+        - kind: added
+          description: "extraEnvVars, to set environment variables directly in values (name plus value or valueFrom)"
+        - kind: changed
+          description: "values.schema.json now rejects unknown keys at the root and under image and app (global and enabled are allowed for umbrella charts); see Upgrading in the chart README before upgrading"
+      artifacthub.io/license: EUPL-1.2
+      artifacthub.io/links: |
+        - name: "Chart source"
+          url: "https://github.com/Worth-NL/helm-charts"
+        - name: "App source"
+          url: "https://github.com/Worth-NL/NotifyNL-OMC"
+    apiVersion: v2
     appVersion: 2.4.1
     created: "2026-12-02T10:03:09.259319575Z"
     description: Chart to deploy the NotifyNL OMC application.
@@ -4027,4 +4093,4 @@ entries:
     urls:
     - https://github.com/Worth-NL/helm-charts/releases/download/notifynl-omc-nodep-0.1.0/notifynl-omc-nodep-0.1.0.tgz
     version: 0.1.0
-generated: "2026-12-02T10:03:09.260015171Z"
+generated: "2026-12-02T13:05:15.200217041Z"
