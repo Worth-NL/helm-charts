@@ -3144,6 +3144,40 @@ entries:
     version: 0.2.0-alpha
   notifynl-omc-nodep:
   - annotations:
+      artifacthub.io/changes: |
+        - kind: added
+          description: "image.digest, to pin the image by digest next to image.tag (pulled as repository:tag@digest)"
+        - kind: added
+          description: "nodeSelector, tolerations and affinity for the OMC pod"
+        - kind: added
+          description: "extraEnvVars, to set environment variables directly in values (name plus value or valueFrom)"
+        - kind: changed
+          description: "values.schema.json now rejects unknown keys at the root and under image and app (global and enabled are allowed for umbrella charts); see Upgrading in the chart README before upgrading"
+      artifacthub.io/license: EUPL-1.2
+      artifacthub.io/links: |
+        - name: "Chart source"
+          url: "https://github.com/Worth-NL/helm-charts"
+        - name: "App source"
+          url: "https://github.com/Worth-NL/NotifyNL-OMC"
+    apiVersion: v2
+    appVersion: 2.4.1
+    created: "2026-12-02T10:03:09.259319575Z"
+    description: Chart to deploy the NotifyNL OMC application.
+    digest: acd514e5edb892e40c140a8d0a8dc0e8c50492750c0d110e664ee5e2edfa5483
+    icon: https://avatars.githubusercontent.com/u/138866112?s=200&v=4
+    keywords:
+    - notifynl
+    - omc
+    kubeVersion: '>=1.26.6'
+    maintainers:
+    - email: pgaetani@worth.systems
+      name: Pier-Angelo Gaetani
+    name: notifynl-omc-nodep
+    type: application
+    urls:
+    - https://github.com/Worth-NL/helm-charts/releases/download/notifynl-omc-nodep-0.18.0/notifynl-omc-nodep-0.18.0.tgz
+    version: 0.18.0
+  - annotations:
       artifacthub.io/license: EUPL-1.2
       artifacthub.io/links: |
         - name: "Chart source"
@@ -3993,4 +4027,4 @@ entries:
     urls:
     - https://github.com/Worth-NL/helm-charts/releases/download/notifynl-omc-nodep-0.1.0/notifynl-omc-nodep-0.1.0.tgz
     version: 0.1.0
-generated: "2026-11-06T12:34:20.517601155Z"
+generated: "2026-12-02T10:03:09.260015171Z"
