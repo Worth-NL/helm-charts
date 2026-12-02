@@ -4,6 +4,8 @@ image:
   repository: "docker.io/worthnl/notifynl-omc"
   pullPolicy: IfNotPresent
   tag: 2.4.1
+  # -- Image digest to pin, e.g. "sha256:4f1c..." (without "@"). When set, the image is pulled as repository:tag@digest, so the digest decides what runs and the tag is informational only: update both together. An upgrade that reuses earlier values and only overrides image.tag keeps running the old digest
+  digest: ""
 ingress:
   enabled: false
   hostname:
@@ -26,6 +28,14 @@ app:
   # -- List of k8s configMap resource names to be loaded as additional environment variables in deployment
   extraEnvConfigMaps: []
   podLabels: {}
+# -- Node labels the OMC pod must be scheduled on, e.g. `kubernetes.azure.com/mode: user` to keep it off an AKS system pool. Values must be strings
+nodeSelector: {}
+# -- Tolerations for the OMC pod, e.g. to allow scheduling on a tainted node pool
+tolerations: []
+# -- Affinity rules for the OMC pod (nodeAffinity, podAffinity, podAntiAffinity)
+affinity: {}
+# -- Extra environment variables for the OMC container, as Kubernetes EnvVar entries (`name` plus `value` or `valueFrom`). They take precedence over the chart's own ConfigMap/Secret and over app.extraEnvConfigMaps/app.extraEnvSecrets. `value` must be a string (quote "true"/"5") and ends up in plain text in the Deployment and the Helm release: use `valueFrom.secretKeyRef` for secrets
+extraEnvVars: []
 service:
   type: ClusterIP
   port: 80

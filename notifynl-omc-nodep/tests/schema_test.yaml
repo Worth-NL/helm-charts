@@ -1,0 +1,177 @@
+suite: values.schema.json rejects invalid values
+# Every case should fail at helm template/install time with the offending path, rather than
+# render something Kubernetes rejects at apply time or silently ignores.
+templates:
+  - templates/deployment.yaml
+  - templates/configmap.yaml
+  - templates/secret.yaml
+values:
+  - ../ci/ct-values.yaml
+set:
+  image.tag: "9.9.9"
+tests:
+  # image
+  - it: rejects a digest without the sha256 prefix
+    template: templates/deployment.yaml
+    set:
+      image.digest: 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+    asserts:
+      - failedTemplate:
+          errorPattern: "/image/digest"
+
+  - it: rejects a digest with a leading @
+    template: templates/deployment.yaml
+    set:
+      image.digest: "@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+    asserts:
+      - failedTemplate:
+          errorPattern: "/image/digest"
+
+  - it: rejects a truncated digest
+    template: templates/deployment.yaml
+    set:
+      image.digest: sha256:0123456789abcdef
+    asserts:
+      - failedTemplate:
+          errorPattern: "/image/digest"
+
+  - it: rejects a digest smuggled into the tag, which would break the version label
+    template: templates/deployment.yaml
+    set:
+      image.tag: "2.3.1@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+    asserts:
+      - failedTemplate:
+          errorPattern: "/image/tag"
+
+  - it: rejects an invalid pullPolicy
+    template: templates/deployment.yaml
+    set:
+      image.pullPolicy: always
+    asserts:
+      - failedTemplate:
+          errorPattern: "/image/pullPolicy"
+
+  - it: rejects unknown keys under image, such as image.registry from the notifynl-omc chart
+    template: templates/deployment.yaml
+    set:
+      image.registry: docker.io
+    asserts:
+      - failedTemplate:
+          errorPattern: "registry"
+
+  # unknown keys at the root and under app
+  - it: rejects a typo'd root key instead of silently ignoring it
+    template: templates/deployment.yaml
+    set:
+      nodeselector:
+        kubernetes.azure.com/mode: user
+    asserts:
+      - failedTemplate:
+          errorPattern: "nodeselector"
+
+  - it: rejects nodeSelector placed under app instead of at the root
+    template: templates/deployment.yaml
+    set:
+      app.nodeSelector:
+        kubernetes.azure.com/mode: user
+    asserts:
+      - failedTemplate:
+          errorPattern: "nodeSelector"
+
+  # nodeSelector / tolerations / affinity
+  - it: rejects a non-string nodeSelector value
+    template: templates/deployment.yaml
+    set:
+      nodeSelector:
+        dedicated: true
+    asserts:
+      - failedTemplate:
+          errorPattern: "/nodeSelector/dedicated"
+
+  - it: rejects a toleration with an invalid operator
+    template: templates/deployment.yaml
+    set:
+      tolerations:
+        - key: dedicated
+          operator: exists
+    asserts:
+      - failedTemplate:
+          errorPattern: "/tolerations/0/operator"
+
+  - it: rejects an unknown affinity kind
+    template: templates/deployment.yaml
+    set:
+      affinity:
+        nodeAffinty: {}
+    asserts:
+      - failedTemplate:
+          errorPattern: "/affinity"
+
+  # extraEnvVars
+  - it: rejects a non-string env value, which Kubernetes would reject at apply time
+    template: templates/deployment.yaml
+    set:
+      extraEnvVars:
+        - name: SOME_SWITCH
+          value: true
+    asserts:
+      - failedTemplate:
+          errorPattern: "/extraEnvVars/0/value"
+
+  - it: rejects an env var without a name
+    template: templates/deployment.yaml
+    set:
+      extraEnvVars:
+        - value: "x"
+    asserts:
+      - failedTemplate:
+          errorPattern: "/extraEnvVars/0"
+
+  - it: rejects an env var with both value and valueFrom
+    template: templates/deployment.yaml
+    set:
+      extraEnvVars:
+        - name: BOTH
+          value: "x"
+          valueFrom:
+            secretKeyRef:
+              name: s
+              key: k
+    asserts:
+      - failedTemplate:
+          errorPattern: "/extraEnvVars/0"
+
+  - it: rejects a typo'd env var key
+    template: templates/deployment.yaml
+    set:
+      extraEnvVars:
+        - name: TYPO
+          valueform:
+            secretKeyRef:
+              name: s
+              key: k
+    asserts:
+      - failedTemplate:
+          errorPattern: "valueform"
+
+  - it: rejects valueFrom.secretRef (only secretKeyRef exists on a single env var)
+    template: templates/deployment.yaml
+    set:
+      extraEnvVars:
+        - name: WRONG_SOURCE
+          valueFrom:
+            secretRef:
+              name: s
+    asserts:
+      - failedTemplate:
+          errorPattern: "/extraEnvVars/0/valueFrom"
+
+  - it: rejects an env var name with characters Kubernetes does not allow
+    template: templates/deployment.yaml
+    set:
+      extraEnvVars:
+        - name: "1=BAD"
+          value: "x"
+    asserts:
+      - failedTemplate:
+          errorPattern: "/extraEnvVars/0/name"

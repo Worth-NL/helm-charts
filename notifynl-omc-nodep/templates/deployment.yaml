@@ -23,9 +23,22 @@ spec:
         {{- end }}
     spec:
       automountServiceAccountToken: false
+      {{- with .Values.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
       containers:
       - name: omc
-        image: "{{ .Values.image.repository }}:{{ default .Chart.AppVersion .Values.image.tag }}"
+        {{- /* The digest, when set, is what the kubelet pulls; the tag stays for readability and is the only part used in the version label, since a label value cannot hold "@" or ":" */}}
+        image: "{{ .Values.image.repository }}:{{ default .Chart.AppVersion .Values.image.tag }}{{ with .Values.image.digest }}@{{ . }}{{ end }}"
         command:
         - dotnet
         - OMC.EventsHandler.dll
@@ -38,6 +51,11 @@ spec:
         - name: app
           containerPort: {{ .Values.app.port }}
           protocol: TCP
+        {{- /* "env" wins over "envFrom" for the same name, so these override the chart's ConfigMap/Secret and app.extraEnv* */}}
+        {{- with .Values.extraEnvVars }}
+        env:
+          {{- toYaml . | nindent 10 }}
+        {{- end }}
         envFrom:
           - configMapRef:
               name: {{ include "omc.fullname" . }}

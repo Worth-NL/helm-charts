@@ -1,7 +1,7 @@
 {
 	"$schema": "http://json-schema.org/draft-07/schema#",
 	"type": "object",
-	"additionalProperties": true,
+	"additionalProperties": false,
 	"definitions": {
 		"uuid": {
 			"type": [
@@ -43,6 +43,170 @@
 		}
 	},
 	"properties": {
+		"nameOverride": {
+			"type": ["string", "null"]
+		},
+		"fullnameOverride": {
+			"type": ["string", "null"]
+		},
+		"global": {
+			"description": "Passed in by umbrella charts such as PodiumD; not used by this chart",
+			"type": "object"
+		},
+		"enabled": {
+			"description": "Set by umbrella charts that use it as the dependency condition (PodiumD: condition omc.enabled); not used by this chart",
+			"type": "boolean"
+		},
+		"image": {
+			"type": "object",
+			"additionalProperties": false,
+			"properties": {
+				"repository": {
+					"type": "string",
+					"minLength": 1
+				},
+				"tag": {
+					"description": "Docker tag grammar only: a digest belongs in image.digest, because the tag is also used as the app.kubernetes.io/version label value",
+					"type": ["string", "null"],
+					"pattern": "^[A-Za-z0-9_][A-Za-z0-9._-]{0,127}$"
+				},
+				"digest": {
+					"description": "e.g. sha256:<64 lowercase hex>, without a leading @",
+					"type": ["string", "null"],
+					"pattern": "^(sha256:[a-f0-9]{64})?$"
+				},
+				"pullPolicy": {
+					"enum": ["Always", "IfNotPresent", "Never", "", null]
+				}
+			}
+		},
+		"app": {
+			"type": "object",
+			"additionalProperties": false,
+			"properties": {
+				"port": {
+					"type": "integer",
+					"minimum": 1,
+					"maximum": 65535
+				},
+				"resources": {
+					"type": "object"
+				},
+				"extraEnvSecrets": {
+					"type": "array",
+					"items": {
+						"type": "string",
+						"minLength": 1
+					}
+				},
+				"extraEnvConfigMaps": {
+					"type": "array",
+					"items": {
+						"type": "string",
+						"minLength": 1
+					}
+				},
+				"podLabels": {
+					"type": "object",
+					"additionalProperties": {
+						"type": "string"
+					}
+				}
+			}
+		},
+		"service": {
+			"type": "object"
+		},
+		"nodeSelector": {
+			"type": "object",
+			"additionalProperties": {
+				"type": "string"
+			}
+		},
+		"tolerations": {
+			"type": "array",
+			"items": {
+				"type": "object",
+				"additionalProperties": false,
+				"properties": {
+					"key": {
+						"type": "string"
+					},
+					"operator": {
+						"enum": ["Exists", "Equal"]
+					},
+					"value": {
+						"type": "string"
+					},
+					"effect": {
+						"enum": ["NoSchedule", "PreferNoSchedule", "NoExecute", ""]
+					},
+					"tolerationSeconds": {
+						"type": "integer"
+					}
+				}
+			}
+		},
+		"affinity": {
+			"type": "object",
+			"additionalProperties": false,
+			"properties": {
+				"nodeAffinity": {
+					"type": "object"
+				},
+				"podAffinity": {
+					"type": "object"
+				},
+				"podAntiAffinity": {
+					"type": "object"
+				}
+			}
+		},
+		"extraEnvVars": {
+			"type": "array",
+			"items": {
+				"type": "object",
+				"additionalProperties": false,
+				"required": ["name"],
+				"properties": {
+					"name": {
+						"type": "string",
+						"pattern": "^[-._a-zA-Z][-._a-zA-Z0-9]*$"
+					},
+					"value": {
+						"description": "Must be a string: quote values like \"true\" or \"5\"",
+						"type": "string"
+					},
+					"valueFrom": {
+						"description": "Exactly one source; whole Secrets/ConfigMaps go in app.extraEnvSecrets/app.extraEnvConfigMaps",
+						"type": "object",
+						"minProperties": 1,
+						"maxProperties": 1,
+						"additionalProperties": false,
+						"properties": {
+							"configMapKeyRef": {
+								"type": "object"
+							},
+							"secretKeyRef": {
+								"type": "object"
+							},
+							"fieldRef": {
+								"type": "object"
+							},
+							"resourceFieldRef": {
+								"type": "object"
+							},
+							"fileKeyRef": {
+								"type": "object"
+							}
+						}
+					}
+				},
+				"not": {
+					"required": ["value", "valueFrom"]
+				}
+			}
+		},
 		"ingress": {
 			"type": "object",
 			"properties": {
