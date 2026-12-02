@@ -1,6 +1,11 @@
 Thank you for installing {{ .Chart.Name }} (app version {{ default .Chart.AppVersion .Values.image.tag }}).
 
 Your release is named "{{ .Release.Name }}", deployed to the "{{ .Release.Namespace }}" namespace.
+{{- if .Values.settings.notify.messageBoxLetter.withoutCoverLetter }}
+
+!! WARNING: "settings.notify.messageBoxLetter.withoutCoverLetter" is set to true.
+   Setting this to true will skip retrieving the proper address from the BRP and discards all information on the original bericht, in favor of blindly sending PDFs to the printstraat hoping they go to the right address. This skips all WMEBV compliancy checks OMC usually carries out. OMC cannot be held responsible for wrongly delivered letters and/or incorrect contactmomenten being generated if this setting is enabled since the address on the letters is out of its control.
+{{- end }}
 
 1. Check the rollout status
    $ kubectl rollout status deployment/{{ include "omc.fullname" . }} -n {{ .Release.Namespace }}

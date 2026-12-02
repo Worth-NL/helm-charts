@@ -66,6 +66,8 @@ data:
   NOTIFY_TEMPLATEID_LETTER_TASKASSIGNED: {{ default "" .Values.settings.notify.templateId.letter.taskAssigned }}
   NOTIFY_TEMPLATEID_LETTER_MESSAGERECEIVED: {{ default "" .Values.settings.notify.templateId.letter.messageReceived }}
   NOTIFY_TEMPLATEID_LETTER_MESSAGEBOX: {{ default "" .Values.settings.notify.templateId.letter.messageBox }}
+  {{- /* No oplegbrief and no BRP: see the warning on settings.notify.messageBoxLetter.withoutCoverLetter */}}
+  BERICHTENBOX_BRIEF_ZONDER_OPLEGBRIEF: {{ default false .Values.settings.notify.messageBoxLetter.withoutCoverLetter | quote }}
   NOTIFY_TEMPLATEID_SMS_ZAAKCREATE: {{ .Values.settings.notify.templateId.sms.zaakCreate }}
   NOTIFY_TEMPLATEID_SMS_ZAAKUPDATE: {{ .Values.settings.notify.templateId.sms.zaakUpdate }}
   NOTIFY_TEMPLATEID_SMS_ZAAKCLOSE: {{ .Values.settings.notify.templateId.sms.zaakClose }}
