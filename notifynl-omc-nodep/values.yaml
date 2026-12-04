@@ -3,7 +3,7 @@ fullnameOverride:
 image:
   repository: "docker.io/worthnl/notifynl-omc"
   pullPolicy: IfNotPresent
-  tag: 2.4.2
+  tag: 2.4.3
   # -- Image digest to pin, e.g. "sha256:4f1c..." (without "@"). When set, the image is pulled as repository:tag@digest, so the digest decides what runs and the tag is informational only: update both together. An upgrade that reuses earlier values and only overrides image.tag keeps running the old digest
   digest: ""
 ingress:
